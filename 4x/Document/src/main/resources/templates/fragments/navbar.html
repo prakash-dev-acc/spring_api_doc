@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Fragments</title>
+    </head>
+    <body>
+        <!-- Top Navigation Bar Fragment -->
+        <nav th:fragment="topnav(activePage)" class="topnav">
+            <div class="topnav-brand">
+                <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+                <span class="brand-name" th:text="${appName}">SpringBoot</span>
+                <span class="brand-ver" th:text="${appVersion}">v4.6</span>
+            </div>
+            <div class="topnav-links">
+                <a th:href="@{/docs}" class="tnav-link" th:classappend="${activePage == 'apis'} ? 'active' : ''">
+                    <i class="fas fa-code"></i> APIs
+                </a>
+                <a th:href="@{/docs/model}" class="tnav-link" th:classappend="${activePage == 'model'} ? 'active' : ''">
+                    <i class="fas fa-database"></i> Data Model
+                </a>
+                <a th:href="@{/docs/changelog}" class="tnav-link"
+                   th:classappend="${activePage == 'changelog'} ? 'active' : ''">
+                    <i class="fas fa-file-alt"></i> Changelog
+                </a>
+                <a th:href="@{/docs/logs}" class="tnav-link" th:classappend="${activePage == 'logs'} ? 'active' : ''">
+                    <i class="fas fa-terminal"></i> Logs
+                </a>
+            </div>
+            <div class="topnav-actions">
+                <!--                <button class="download-pdf-btn" id="downloadPdfBtn" onclick="downloadDocumentationPdf()" title="Download API Documentation as PDF">-->
+                <!--                    <i class="fas fa-download"></i> Download PDF-->
+                <!--                </button>-->
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Top Navigation Bar with Search Fragment (for API page) -->
+        <nav th:fragment="topnav-with-search(activePage)" class="topnav">
+            <div class="topnav-brand">
+                <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+                <span class="brand-name" th:text="${appName}">API Service</span>
+                <span class="brand-ver" th:text="${appVersion}">v4.6</span>
+            </div>
+            <div class="topnav-links">
+                <a th:href="@{/docs}" class="tnav-link" th:classappend="${activePage == 'apis'} ? 'active' : ''">
+                    <i class="fas fa-code"></i> APIs
+                </a>
+                <a th:href="@{/docs/model}" class="tnav-link" th:classappend="${activePage == 'model'} ? 'active' : ''">
+                    <i class="fas fa-database"></i> Data Model
+                </a>
+                <a th:href="@{/docs/changelog}" class="tnav-link"
+                   th:classappend="${activePage == 'changelog'} ? 'active' : ''">
+                    <i class="fas fa-file-alt"></i> Changelog
+                </a>
+                <a th:href="@{/docs/logs}" class="tnav-link" th:classappend="${activePage == 'logs'} ? 'active' : ''">
+                    <i class="fas fa-terminal"></i> Logs
+                </a>
+            </div>
+            <div class="topnav-actions">
+                <button class="download-pdf-btn" id="downloadPdfBtn" onclick="downloadDocumentationPdf()"
+                        title="Download API Documentation as PDF">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="color-picker-wrap">
+                    <button class="theme-toggle" id="colorPickerBtn" title="Change accent color">
+                        <i class="fas fa-palette"></i>
+                    </button>
+                    <div class="color-picker-dropdown" id="colorPickerDropdown" style="display:none">
+                        <span class="color-swatch" data-color="blue" style="background:#2f81f7" title="Blue"></span>
+                        <span class="color-swatch" data-color="violet" style="background:#8b5cf6" title="Violet"></span>
+                        <span class="color-swatch" data-color="teal" style="background:#14b8a6" title="Teal"></span>
+                        <span class="color-swatch" data-color="indigo" style="background:#6366f1" title="Indigo"></span>
+                        <span class="color-swatch" data-color="emerald" style="background:#10b981"
+                              title="Emerald"></span>
+                        <span class="color-swatch" data-color="rose" style="background:#f43f5e" title="Rose"></span>
+                        <span class="color-swatch" data-color="cyan" style="background:#06b6d4" title="Cyan"></span>
+                        <span class="color-swatch" data-color="amber_gold"
+                              style="background:linear-gradient(135deg, #f59e0b, #d97706)" title="Amber Gold"></span>
+                        <span class="color-swatch" data-color="jade_green"
+                              style="background:linear-gradient(135deg, #34d399, #059669)" title="Jade Green"></span>
+                        <span class="color-swatch" data-color="burnt_orange" style="background:#c2410c"
+                              title="Burnt Orange"></span>
+                        <span class="color-swatch" data-color="tangerine" style="background:#fb923c"
+                              title="Tangerine"></span>
+                    </div>
+                </div>
+                <div class="global-search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="globalSearch" placeholder="Search APIs..." class="global-search">
+                </div>
+            </div>
+        </nav>
+
+        <!-- Top Navigation Bar with Model Search Fragment (for Model page) -->
+        <nav th:fragment="topnav-with-model-search(activePage)" class="topnav">
+            <div class="topnav-brand">
+                <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+                <span class="brand-name" th:text="${appName}">API</span>
+                <span class="brand-ver" th:text="${appVersion}">v4.6</span>
+            </div>
+            <div class="topnav-links">
+                <a th:href="@{/docs}" class="tnav-link" th:classappend="${activePage == 'apis'} ? 'active' : ''">
+                    <i class="fas fa-code"></i> APIs
+                </a>
+                <a th:href="@{/docs/model}" class="tnav-link" th:classappend="${activePage == 'model'} ? 'active' : ''">
+                    <i class="fas fa-database"></i> Data Model
+                </a>
+                <a th:href="@{/docs/changelog}" class="tnav-link"
+                   th:classappend="${activePage == 'changelog'} ? 'active' : ''">
+                    <i class="fas fa-file-alt"></i> Changelog
+                </a>
+                <a th:href="@{/docs/logs}" class="tnav-link" th:classappend="${activePage == 'logs'} ? 'active' : ''">
+                    <i class="fas fa-terminal"></i> Logs
+                </a>
+            </div>
+            <div class="topnav-actions">
+                <!--                <button class="download-pdf-btn" id="downloadPdfBtn" onclick="downloadDocumentationPdf()" title="Download API Documentation as PDF">-->
+                <!--                    <i class="fas fa-download"></i> Download PDF-->
+                <!--                </button>-->
+                <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="global-search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="modelSearch" placeholder="Search models..." class="global-search">
+                </div>
+            </div>
+        </nav>
+    </body>
+</html>

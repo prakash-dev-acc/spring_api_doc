@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-color=${themeColor}" th:with="staticBase=${@environment.getProperty('spring.mvc.static-path-pattern') != null ? @environment.getProperty('spring.mvc.static-path-pattern').replace('/**', '') : ''}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title th:text="${appName}">API DOC</title>
+        <link rel="icon" type="image/png"
+              th:href="@{${staticBase} + '/images/favicon.png'}">
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
+              rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        <link rel="stylesheet"
+              th:href="@{${staticBase} + '/shared.css'}">
+        <link rel="stylesheet" th:href="@{${staticBase} + '/changelog.css'}">
+    </head>
+    <body>
+        <div class="app-shell">
+
+            <!-- ====== TOP NAV ====== -->
+            <div th:replace="~{fragments/navbar :: topnav('changelog')}"></div>
+
+            <div class="main-layout">
+
+                <!-- ====== LEFT SIDEBAR ====== -->
+                <aside class="sidebar" id="sidebar">
+                    <div class="model-list" id="changelogList">
+                        <div class="sidebar-loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span>Loading changelog files...</span>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- ====== CONTENT PANEL ====== -->
+                <!-- ====== CONTENT PANEL ====== -->
+                <main class="content-panel">
+                    <div class="changelog-container">
+                        <div class="changelog-body" id="changelogBody">
+                            <div class="loading-state">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <p>Loading changelog...</p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <script th:src="@{${staticBase} + '/shared.js'}"></script>
+        <script th:src="@{${staticBase} + '/changelog.js'}"></script>
+    </body>
+</html>

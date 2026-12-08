@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-color=${themeColor}" th:with="staticBase=${@environment.getProperty('spring.mvc.static-path-pattern') != null ? @environment.getProperty('spring.mvc.static-path-pattern').replace('/**', '') : ''}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title th:text="${appName}">API DOC</title>
+        <!--        <link rel="icon"-->
+        <!--              href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%233B82F6'/> <path d='M36 6L16 36h12l-4 22 24-34H36z' fill='white'/> </svg>">-->
+        <link rel="icon" type="image/png"
+              th:href="@{${staticBase} + '/images/favicon.png'}">
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
+              rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        <link rel="stylesheet"
+              th:href="@{${staticBase} + '/shared.css'}">
+        <link rel="stylesheet" th:href="@{${staticBase} + '/api-docs.css'}">
+        <link rel="stylesheet" th:href="@{${staticBase} + '/api-tester.css'}">
+    </head>
+    <body>
+        <div class="app-shell">
+
+            <!-- ====== TOP NAV BAR ====== -->
+            <div th:replace="~{fragments/navbar :: topnav-with-search('apis')}"></div>
+
+            <!-- ====== MAIN LAYOUT ====== -->
+            <div class="main-layout">
+
+                <!-- ====== LEFT SIDEBAR ====== -->
+                <aside class="sidebar" id="sidebar">
+                    <!-- Method Filter -->
+                    <div class="filter-row">
+                        <span class="filter-badge all active" data-method="ALL">All</span>
+                        <span class="filter-badge get" data-method="GET">GET</span>
+                        <span class="filter-badge post" data-method="POST">POST</span>
+                        <span class="filter-badge put" data-method="PUT">PUT</span>
+                        <span class="filter-badge delete" data-method="DELETE">DEL</span>
+                        <span class="filter-badge patch" data-method="PATCH">PATCH</span>
+                        <i class="fas fa-compress-alt collapse-all-icon" id="collapseAllIcon"
+                           title="Collapse all groups"></i>
+                    </div>
+
+                    <!-- API Groups List -->
+                    <div class="api-groups-scroll" id="apiGroupsScroll">
+                        <div class="api-groups" id="apiGroups">
+                            <div class="sidebar-loading">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Loading APIs...</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- ====== CONTENT PANEL ====== -->
+                <main class="content-panel" id="contentPanel">
+
+                    <!-- Empty State -->
+                    <div class="content-empty" id="contentEmpty">
+                        <div class="empty-hero">
+                            <!--                            <div class="empty-icon"><i class="fas fa-bolt"></i></div>-->
+                            <img th:src="@{${staticBase} + '/images/fvicon.png'}" class="empty-icon">
+                            <h2>Select an API to explore</h2>
+                            <p>Browse the grouped APIs on the left and click any endpoint to view its documentation and
+                                test it live.</p>
+                            <div class="empty-stats" id="emptyStats">
+                                <div class="estat"><span id="statApiCount">—</span><label>APIs</label></div>
+                                <div class="estat"><span id="statGroupCount">—</span><label>Groups</label></div>
+                                <div class="estat"><span id="statMethodCount">—</span><label>Methods</label></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- API Detail (hidden until selected) -->
+                    <div class="api-workspace" id="apiWorkspace" style="display:none">
+
+                        <!-- Workspace Header -->
+                        <div class="workspace-header" id="workspaceHeader">
+                            <div class="ws-title-row">
+                                <div class="ws-left-section">
+                                    <span class="ws-method" id="wsMethod">GET</span>
+                                    <h1 class="ws-name" id="wsName">API Name</h1>
+                                    <span class="ws-code" id="wsCode">REQ-001</span>
+                                </div>
+                                <div class="ws-tabs" style="margin-left: auto;">
+                                    <button class="ws-tab active" data-tab="docs"><i class="fas fa-file-alt"></i>
+                                        Documentation
+                                    </button>
+                                    <button class="ws-tab" data-tab="test"><i class="fas fa-flask"></i> Test</button>
+                                </div>
+                            </div>
+                            <div class="ws-url-row">
+                                <span class="ws-url" id="wsUrl">/api/endpoint</span>
+                            </div>
+                            <p class="ws-desc" id="wsDesc"></p>
+                        </div>
+
+                        <!-- Documentation Tab -->
+                        <div class="ws-content" id="tab-docs">
+                            <div id="docsContent"></div>
+                        </div>
+
+                        <!-- Test Tab -->
+                        <div class="ws-content" id="tab-test" style="display:none">
+                            <div id="testerContent"></div>
+                        </div>
+
+                    </div>
+                </main>
+
+            </div>
+        </div>
+
+        <script th:src="@{${staticBase} + '/shared.js'}"></script>
+        <script th:src="@{${staticBase} + '/api-docs.js'}"></script>
+        <script th:src="@{${staticBase} + '/api-tester.js'}"></script>
+    </body>
+</html>

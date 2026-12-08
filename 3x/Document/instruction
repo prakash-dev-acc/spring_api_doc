@@ -1,0 +1,240 @@
+ANNOTATIONS AND ITS USAGE IN THE CODE
+-------------------------------------
+1. @Schema (for entities)
+
+ * Annotation to define a schema for a class, which can be used for documentation.
+ * This annotation can be applied to classes to provide metadata about the schema, such as its name, description, and version.
+ * This annotation should be used for entity classes that represent data models in the application.
+ * It helps in generating documentation and understanding the structure of the data.
+
+2.@Property (for entities)
+
+ * Annotation to define a property for a field in a class, which can be used for documentation.
+ * This annotation can be applied to fields to provide metadata about the property, such as its name, type, and validation constraints.
+ * This annotation should be used for fields in entity classes that represent data models in the application. It helps in generating documentation and understanding the structure of the data.
+ * This is used along with @Schema annotation to provide detailed information about the properties of a schema.
+
+3. @ApiSchema (for DTOs)
+ *  Annotation to define a schema for a field or class of DTO, which can be used for documentation.
+ *  This annotation can be applied to fields or classes to provide metadata about the schema, such as its description, validation constraints, and example values.
+ *  This annotation should be used for fields in DTO classes that represent data transfer objects in the application.
+ *  It helps in generating documentation and understanding the structure of the data being transferred.
+ *  Note: Best practice is to provide example, so that RequestBody can be generated in documentation.
+
+4. @RestSchema(for REST API endpoints)
+
+ * This annotation is used to define a REST API schema for a method in a controller class.
+ * It provides metadata about the API endpoint, such as its request code, name, description, headers, query parameters, path variables,
+ * request and response DTOs, example request JSON, additional information, supported filters,
+ * authentication requirements, content type, and version since it was introduced.
+ * Note: Provide RequestDTO for POST/PUT/PATCH APIs, and ResponseDTO for all APIs, so that RequestBody and ResponseBody can be generated in documentation.
+ * This annotation should be applied to methods in controller classes that represent REST API endpoints.
+
+5. @Filter (for filterable APIs)
+
+ * This annotation is used along with @RestSchema to define a filter for a REST API endpoint. It provides metadata about the filter, such as its key, type, and description.
+ * The key represents the name of the filter parameter, while the type indicates the data type of the filter value (e.g., String, Integer, etc.). The description provides additional information about the filter and its purpose.
+ * This annotation should be applied to methods in controller classes that represent REST API endpoints, and it helps in generating documentation and understanding the available filters for the API.
+
+6. @RestProps (for REST API endpoint properties)
+ * This annotation is used to define properties for a REST API endpoint. It provides metadata about the properties, such as their name, type, whether they are required, and a description.
+ * This annotation can be used for headers, query parameters, and path variables in a REST API schema defined by the @RestSchema annotation. It helps in generating documentation and understanding the structure of the API endpoint.
+ * This annotation should be applied to methods in controller classes that represent REST API endpoints.
+
+Example Usage 1: Using @Schema and @Property annotations in an entity class
+
+@Schema(name = "Collab",
+        description = """
+                Collab represents a collaborative workspace or environment within the system.
+                It serves as a central hub for teams to collaborate, share information, and work together on projects or tasks.
+                Each Collab entity contains essential details such as a unique code (Code) that identifies the collab, a descriptive name (Name) for easy recognition, and an optional description (Description) that provides additional context about the collab's purpose or focus.
+                The CollabState property indicates the current state of the collab (e.g., active, inactive), while the CollabType property categorizes the collab based on its intended use or functionality.
+                Additionally, various boolean properties (IsXT, IsXC, IsXE, IsXV, IsXM, IsXS, IsXVT, IsXRW) may represent specific features or capabilities associated with the collab.
+                The TimeZone property specifies the time zone in which the collab operates, facilitating coordination across different geographical locations.
+                This entity is crucial for fostering collaboration and enhancing productivity within teams by providing a structured environment for communication and project management.
+                UniqueConstraint: "Name" And "DeletedId" - This constraint ensures that within the same logical deletion scope (where DeletedId is the same), collab names must be unique.
+                """)
+public class Collab
+{
+
+    @Property(name = "Code", type = "String",
+            description = "Unique code for the campaign, must start with a letter and can contain letters, numbers, and underscores. Consecutive underscores are not allowed.",
+            nullable = false, unique = true, minLength = "4", maxLength = "48", pattern = "^[a-zA-Z](?!.*__)[a-zA-Z0-9_]+$", isEditable = false)
+    private String Code;
+
+
+    @Property(name = "Description", type = "String",
+            description = "Detailed information about the campaign, optional and can be up to 512 characters long.",
+            nullable = true, unique = false, size = "512")
+    private String Description;
+
+    @Property(name = "CollabState", type = "Enum",
+            description = "Current state of the collab, which can be either 'Start' or 'Stop'.",
+            nullable = false)
+    private CollabState CollabState;
+
+    @Property(name = "CollabType", type = "Enum",
+            description = "Category of the collab based on its intended use or functionality.",
+            nullable = false)
+    private CollabType CollabType;
+
+    @Property(name = "IsXC", type = "Boolean",
+            description = "Indicates whether the collab has the XC feature enabled.")
+    private Boolean IsXC;
+
+    @Property(name = "IsXE", type = "Boolean",
+            description = "Indicates whether the collab has the XE feature enabled.")
+    private Boolean IsXE;
+
+    @Property(name = "IsXV", type = "Boolean",
+            description = "Indicates whether the collab has the XV feature enabled.")
+    private Boolean IsXV;
+
+    @Property(name = "TimeZone", type = "String",
+            description = "Time zone for the collab, specified in IANA time zone format (e.g., 'America/New_York'). This field is optional and can be used to ensure that collab activities are scheduled and executed according to the local time of the target audience.")
+    private String TimeZone;
+ }
+
+ Example Usage 2: Using @RestSchema and @Filter annotations in a controller method
+
+  @RestSchema(reqCode = "CampaignFetch", name = "Campaign Fetch",
+             description = "Fetch campaign details. Can fetch single campaign by code or list with filters.",
+             request = RequestCampaignFetch.class,
+             pathVariables =
+             {
+                 @RestProps(description = "Unique campaign code", name = "code", type = "String", required = false)
+             },
+             queryParams =
+             {
+                 @RestProps(name = "filters", required = false, type = "JSON(Map<String, ArrayList<String>>)", description = "Filtering criteria"),
+                 @RestProps(name = "orderby", required = false, type = "JSON(ArrayList<HashMap<String, Boolean>>)"),
+                 @RestProps(name = "limit", required = false, type = "Integer"),
+                 @RestProps(name = "offset", required = false, type = "Integer"),
+                 @RestProps(name = "includecount", type = "Boolean", required = false)
+             },
+             filters =
+             {
+                 @Filter(key = "byid", type = "Long"), @Filter(key = "bycode", type = "String"),
+                 @Filter(key = "byname", type = "String"), @Filter(key = "bynamelike", type = "String"),
+                 @Filter(key = "bycampaignstate", type = "Enum(Start,Stop)"), @Filter(key = "bychannels", type = "Enum(Call, Chat, Email, SMS, Social, Video, Visit, RAWB)")
+             }
+     ) // @formatter:on
+     @GetMapping(value =
+     {
+         "/campaign", "/campaign/{code}"
+     })
+     public ResponseEntity<?> CampaignFetch(HttpServletRequest httprequest,
+             @RequestHeader(required = false, value = "req_id") String reqid,
+             @PathVariable(required = false) String code,
+             @RequestParam(required = false) String request,
+             @RequestParam(required = false) String filters,
+             @RequestParam(required = false) String orderby,
+             @RequestParam(required = false) Integer limit,
+             @RequestParam(required = false) Integer offset,
+             @RequestParam(required = false) Boolean includecount
+     )
+     {
+        //business logic to fetch campaign details based on the provided parameters and filters
+     }
+
+ Example Usage 3: Using @ApiSchema annotation in a DTO class
+
+ @ApiSchema(description = "Campaign add request")
+ public class RequestCampaignAdd
+ {
+
+     @ApiSchema(description = "Campaign Code", required = true, example = "CODE_001")
+     private String CampaignCode;
+
+     @ApiSchema(description = "Campaign Name", required = true, example = "value")
+     private String CampaignName;
+
+     @ApiSchema(description = "Campaign Description", required = true, example = "value")
+     private String CampaignDescription;
+
+     @ApiSchema(description = "Channel", required = true, example = "Channel", enumClass = Channel.class)
+     private Channel Channel;
+
+     @ApiSchema(description = "Attribute Size", required = true, example = "1")
+     private Integer AttributeSize;
+
+     @ApiSchema(description = "Is Rec Addr Unique In Camp", required = true, example = "true")
+     private Boolean IsRecAddrUniqueInCamp;
+
+     @ApiSchema(description = "Is Rec Addr Unique In Rec Lst", required = true, example = "true")
+     private Boolean IsRecAddrUniqueInRecLst;
+    }
+
+ How To Build Documentation
+----------------------------
+1. Ensure that all entity classes are annotated with @Schema and their fields are annotated with @Property to provide detailed metadata about the data models.
+
+2. Ensure that all DTO classes are annotated with @ApiSchema and their fields are annotated with @ApiSchema to provide detailed metadata about the data transfer objects.
+3. Ensure that all controller methods representing REST API endpoints are annotated with @RestSchema, and any filters or properties for the API endpoints are defined using @Filter and @RestProps annotations.
+4. Add both 'DocumentFramework' and 'Document' project jars to the project dependencies.
+5. Its highly recommended to enable and build documentation for dev/test environment only.
+6. all css, js files for documentation are located in resources/static folder, so don't block then in interceptor or in any security settings.
+7. application_context_path/doc will be the entry point for documentation.
+8. 'api.document.enabled = true' should be set in application properties to enable documentation and set 'false' for disable.
+9. Use following example code snippet to build documentation:
+    //Add this dependancy in your pom.xml (as per requirement)
+    <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-thymeleaf</artifactId>
+    </dependency>
+     <dependency>
+        <groupId>code</groupId>
+        <artifactId>DocumentFramework</artifactId>
+        <version>1.0.0</version>
+        <scope>system</scope>
+        <systemPath>D:\Prakasha.prusty\root\4.x\projects\doc\DocumentFramework\target\CODE-APIDocFramework-1.0.0.jar</systemPath>
+    </dependency>
+    <dependency>
+        <groupId>code</groupId>
+        <artifactId>Document</artifactId>
+        <version>1.0.0</version>
+        <scope>system</scope>
+        <systemPath>D:\Prakasha.prusty\root\4.x\projects\doc\Document\target\CODE-APIDoc-1.0.0.jar</systemPath>
+    </dependency>
+
+
+    // Example code snippet to build documentation
+    private static void runDocument()
+    {
+        if (!AppProps.EnableDoc)
+        {
+            return;
+        }
+        LinkedHashMap<Class, String> controllers = new LinkedHashMap();
+        controllers.put(ControllerX.class, "GroupA");
+        controllers.put(ControllerY.class, "GroupB");
+        DocumentResource dicumentResource = new DocumentResource()
+                .appName("X-API")
+                .appVersion("v4.6")
+                .controllers(controllers)
+                .dtoPackages(List.of("code.x.objects"))
+                .entityPackages(List.of("code.x.entities.tenant"))
+                .releaseNoteInputStream(Main.class.getResourceAsStream("/release_log"))
+                .logFileDir(AppProps.LogFileDir)
+                .enumClasses(List.of(
+                        RecordState.class,
+                        ProcessState.class,
+                ));
+        DocumentBuilder.getInstance().build(dicumentResource);
+    }
+9. verify log if documentation is built successfully without any error, and then access application_context_path/doc to see the generated documentation.
+
+    INFO: 2026-06-01 11:16:53.712 [ main ]
+     at: code.document.impl.DocumentBuilder.build [DocumentBuilder (65)]
+     DOC Build method called.....
+
+    INFO: 2026-06-01 11:16:53.892 [ main ]
+     at: code.document.impl.DocumentBuilder.build [DocumentBuilder (134)]
+     DOC Build method completed.....
+
+    INFO: 2026-06-01 11:16:53.893 [ main ]
+     at: code.document.impl.DocumentBuilder.logDocumentationUrl [DocumentBuilder (160)]
+     Documentation URL : https://localhost:10444/realm-api/docs
+
+
+

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-color=${themeColor}" th:with="staticBase=${@environment.getProperty('spring.mvc.static-path-pattern') != null ? @environment.getProperty('spring.mvc.static-path-pattern').replace('/**', '') : ''}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title th:text="${appName}">API DOC</title>
+        <link rel="icon" type="image/png"
+              th:href="@{${staticBase} + '/images/favicon.png'}">
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
+              rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        <link rel="stylesheet"
+              th:href="@{${staticBase} + '/shared.css'}">
+        <link rel="stylesheet" th:href="@{${staticBase} + '/logs.css'}">
+    </head>
+    <body>
+        <div class="app-shell">
+
+            <nav class="topnav">
+                <div class="topnav-brand">
+                    <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+                    <span class="brand-name" th:text="${appName}"> API </span>
+                    <span class="brand-ver" th:text="${appName}">v4.6</span>
+                </div>
+                <div class="topnav-links">
+                    <a th:href="@{/docs}" class="tnav-link"><i class="fas fa-code"></i> APIs</a>
+                    <a th:href="@{/docs/model}" class="tnav-link"><i class="fas fa-database"></i> Data Model</a>
+                    <a th:href="@{/docs/logs}" class="tnav-link active"><i class="fas fa-terminal"></i> Logs</a>
+                </div>
+                <div class="topnav-actions">
+                    <div class="global-search-wrap">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="logSearch" placeholder="Filter logs..." class="global-search">
+                    </div>
+                </div>
+            </nav>
+
+            <div class="logs-layout">
+
+                <!-- Controls Panel -->
+                <div class="logs-controls">
+                    <div class="log-ctrl-group">
+                        <!--                        <label>Log File</label>-->
+                        <select id="logFileSelect" class="log-select">
+                            <option value="log1">Application Log</option>
+                            <option value="log2">Error Log</option>
+                            <option value="log3">Access Log</option>
+                        </select>
+                    </div>
+                    <div class="log-ctrl-group">
+                        <!--                        <label>Level</label>-->
+                        <div class="log-level-filters">
+                            <span class="level-badge all active" data-level="ALL">All</span>
+                            <span class="level-badge info" data-level="INFO">INFO</span>
+                            <span class="level-badge warn" data-level="WARN">WARN</span>
+                            <span class="level-badge error" data-level="ERROR">ERROR</span>
+                            <span class="level-badge debug" data-level="DEBUG">DEBUG</span>
+                        </div>
+                    </div>
+                    <div class="log-ctrl-group">
+                        <!--                        <label>Lines</label>-->
+                        <select id="logLines" class="log-select">
+                            <option value="0">Default</option>
+                            <option value="500">Last 500</option>
+                            <option value="2000" selected>Last 2000</option>
+                        </select>
+                    </div>
+                    <div class="log-ctrl-actions">
+                        <button class="log-btn primary log-btn-icon" id="fetchBtn" onclick="LogPage.fetch()"
+                                data-tooltip="Fetch Logs">
+                            <i class="fas fa-cloud-arrow-down"></i>
+                        </button>
+                        <button class="log-btn log-btn-icon" id="downloadBtn" onclick="LogPage.download()"
+                                data-tooltip="Download File">
+                            <i class="fas fa-file-arrow-down"></i>
+                        </button>
+                        <button class="log-btn log-btn-icon" id="reloadBtn" onclick="LogPage.reload()"
+                                data-tooltip="Reload">
+                            <i class="fas fa-rotate"></i>
+                        </button>
+                        <button class="log-btn log-btn-icon" onclick="LogPage.clearDisplay()"
+                                data-tooltip="Clear Display">
+                            <i class="fas fa-eraser"></i>
+                        </button>
+                        <button class="log-btn log-btn-icon" onclick="LogPage.copyAll()" data-tooltip="Copy All">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <div class="log-auto-reload">
+                            <label class="switch-label">
+                                <input type="checkbox" id="autoReload"
+                                       onchange="LogPage.toggleAutoReload(this.checked)">
+                                <span class="switch"></span>
+                                Auto-reload
+                            </label>
+                            <select id="reloadInterval" class="log-select mini">
+                                <option value="5000">5s</option>
+                                <option value="10000" selected>10s</option>
+                                <option value="30000">30s</option>
+                                <option value="60000">60s</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Log Stats Bar -->
+                <div class="log-stats-bar" id="logStatsBar" style="display:none">
+                    <span><i class="fas fa-list"></i> Total: <b id="statTotal">0</b></span>
+                    <span class="info"><i class="fas fa-info-circle"></i> INFO: <b id="statInfo">0</b></span>
+                    <span class="warn"><i class="fas fa-exclamation-triangle"></i> WARN: <b id="statWarn">0</b></span>
+                    <span class="error"><i class="fas fa-times-circle"></i> ERROR: <b id="statError">0</b></span>
+                    <span class="debug"><i class="fas fa-bug"></i> DEBUG: <b id="statDebug">0</b></span>
+                    <span class="ml-auto"><i class="fas fa-clock"></i> Last fetched: <b id="lastFetched">—</b></span>
+                </div>
+
+                <!-- Log Output -->
+                <div class="log-output-wrap">
+                    <div class="log-output" id="logOutput">
+                        <div class="log-empty">
+                            <i class="fas fa-terminal"></i>
+                            <p>Click "Fetch Logs" to load log entries</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script th:src="@{${staticBase} + '/shared.js'}"></script>
+        <script th:src="@{${staticBase} + '/logs.js'}"></script>
+    </body>
+</html>
