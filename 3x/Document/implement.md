@@ -317,34 +317,54 @@ api.document.enabled=true
 Add the following code to your application startup (e.g., in main method or boot class):
 
 ```java
-private static void runDocument() {
-    // Check if documentation is enabled
-    if (!AppProps.EnableDoc) {
-        return;
+public static void runDocument()
+    {
+
+        LinkedHashMap<Class, String> controllers = new LinkedHashMap();
+        controllers.put(DiscoveryController.class,"(A) Discovery Apis");
+        controllers.put(OAuth2AdminAuthController.class,"(B) OAuth2 Authorize");
+        controllers.put(OAuth2UserAuthController.class,"(B) OAuth2 Authorize");
+        controllers.put(OAuth2TokenController.class,"(B) OAuth2 Token");
+        controllers.put(APIMetaController.class,"(C) INFO APIs");
+        controllers.put(AdminController.class, "(D) Admin");
+        controllers.put(TenantController.class, "(E) Tenant");
+        controllers.put(ApplicationController.class, "(F) Application");
+        controllers.put(ScopeController.class, "(G) SCOPE");
+        controllers.put(TenantAppController.class, "(H) Tenant Application");
+        controllers.put(AppConfigController.class, "(I) App Config Apis");
+        controllers.put(TenantUserController.class, "(J) Tenant Apis");
+        controllers.put(TenantRoleController.class, "(J) Tenant Apis");
+        controllers.put(RoleTemplateController.class, "(K) Role Template Apis");
+        controllers.put(AuditController.class,"(L) AuditLog Apis");
+        controllers.put(OLFSController.class,"(M) OLFS-STORAGE Apis");
+        if(StringUtils.isNotBlank(RuntimeContext.getInstance().getMigrationKey()))
+        {
+            controllers.clear();
+            controllers.put(MigrateController.class,"(X) Migration APis");
+        }
+
+        DocumentResource documentResource = DocumentResource.getInstance()
+                                                            .appName("NUCLEUS")
+                                                            .appVersion("v4.5.1")
+                                                            .themeColor(ThemeColor.JADE_GREEN)
+                                                            .controllers(controllers)
+                                                            .addCommonHeaders(AppConstant.COMMON_HEADERS_GROUP_NAME, List.of(new Header(AppConstant.X_REQ_ID, "String", false, "Request id")))
+                                                            .addCommonQueryParam(AppConstant.COMMON_FILTER_PARAMS_GROUP_NAME, List.of(new QueryParam("filters", "JSON String", false, "Filtering criteria.\n FORMAT: {\"bykey\":\"value\", \"bykeylist\":[\"value1\", [\"value1\"]]}"),
+                                                                    new QueryParam("orderby", "JSON String", false, "True for Ascending and False for Desending. \n FORMAT: {\"orderkeyname\":\"boolean\"}"),
+                                                                    new QueryParam("limit", "Integer", false, "Should positive"),
+                                                                    new QueryParam("offset", "Integer", false, "Should be Zero or positive"),
+                                                                    new QueryParam("includecount", "boolean", false, "Should be Zero or positive")))
+                                                            .defaultResponses(Arrays.stream(RespCode.values())
+                                                                            .map(resp -> ResponseModel.create(resp.getCode(), resp.getDescription()))
+                                                                            .toList())
+                                                            .dtoPackages(List.of("org.vn.nucleus.dto","org.vn.nucleus.stream.event"))
+                                                            .entityPackages(List.of("org.vn.nucleus.entity.sys", "org.vn.nucleus.entity.tnt"))
+                                                            .addReleaseNote("Release Note V-4.5.1.01",NucleusServiceApplication.class.getResourceAsStream("/release-notes/RN_V_4.5.1.01"))
+                                                            .logFileDir(RuntimeContext.getInstance().getConfig().getLoggingConfig().fileDirectory())
+                                                            .enumClasses(getEnums());
+        DocumentBuilder.getInstance()
+                       .build(documentResource);
     }
-    
-    // Map controllers to groups
-    LinkedHashMap<Class, String> controllers = new LinkedHashMap();
-    controllers.put(ControllerX.class, "GroupA");
-    controllers.put(ControllerY.class, "GroupB");
-    
-    // Build documentation resource
-    DocumentResource documentResource = new DocumentResource()
-        .appName("X-API")
-        .appVersion("v4.6")
-        .controllers(controllers)
-        .dtoPackages(List.of("code.x.objects"))
-        .entityPackages(List.of("code.x.entities.tenant"))
-        .releaseNoteInputStream(Main.class.getResourceAsStream("/release_log"))
-        .logFileDir(AppProps.LogFileDir)
-        .enumClasses(List.of(
-            RecordState.class,
-            ProcessState.class
-        ));
-    
-    // Build and generate documentation
-    DocumentBuilder.getInstance().build(documentResource);
-}
 ```
 
 ---
@@ -429,4 +449,7 @@ INFO: 2026-06-01 11:16:53.893 [ main ]
 - Document Generator: Document JAR
 - Entry Point: `/docs` endpoint
 - Log Directory: See `AppProps.LogFileDir` configuration
+
+
+
 
